@@ -185,8 +185,9 @@
     
     .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(4px); justify-content: center; align-items: flex-end; z-index: 100; }
     .modal.active { display: flex; }
-    /* Subscription lock must appear above the income/expense modal so the user always sees why saving is blocked. */
-    #subscriptionRequiredModal { z-index: 1100; }
+    /* Subscription lock is a viewport-level dialog: always centered and above every page/modal. */
+    #subscriptionRequiredModal { z-index: 2147483000; align-items: center; justify-content: center; padding: max(16px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom)); overflow-y: auto; }
+    #subscriptionRequiredModal .modal-content { width: 100%; max-width: 360px; max-height: calc(100dvh - 32px); overflow-y: auto; margin: auto; border-radius: 20px; }
     /* Nested detail modals must open above the modal that launched them. */
     #voucherModal { z-index: 1200; }
     /* রিপোর্টের ভাউচারের জন্য আলাদা overlay; মূল লেনদেন ভাউচার অপরিবর্তিত। */
@@ -568,12 +569,120 @@
       .monthly-plan-item-field input { box-sizing:border-box; width:100% !important; min-height:40px; padding:9px 10px !important; font-size:13px !important; }
       .monthly-plan-item-row .monthly-item-remove { position:absolute; top:10px; right:9px; width:28px; height:28px; }
     }
+
+    /* SmartKhoroch: one consistent inline validation style for every form */
+    .auth-inline-error{display:block;margin-top:6px;padding:6px 9px;border-radius:7px;background:#fff1f2;color:#be123c;font-size:11px;line-height:1.4;font-weight:600;text-align:left;}
+    .auth-field-invalid{border-color:#e11d48!important;}
+    .sk-validation-error{display:block!important;flex:0 0 100%;width:100%;max-width:100%;min-width:0;box-sizing:border-box;margin:4px 0 0;padding:5px 8px;border-radius:7px;background:#fff1f2;color:#be123c;font-size:11px;line-height:1.45;white-space:normal;overflow-wrap:anywhere;}
+    .sk-validation-invalid{border-color:#e11d48!important;outline:1px solid rgba(225,29,72,.12)!important;}
+    .monthly-plan-row-error{grid-column:1/-1;margin-top:0;}
+    .monthly-plan-item-row{min-width:0;}
+
+
+
+    /* Monthly plan item editor: same compact table layout on every screen size */
+    #monthlyPlanCategoryColumnHead {
+      display:grid !important;
+      grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr) minmax(0,.7fr) minmax(0,.8fr) 26px !important;
+      gap:6px !important;
+      align-items:center !important;
+    }
+    .monthly-plan-item-row {
+      position:relative !important;
+      display:grid !important;
+      grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr) minmax(0,.7fr) minmax(0,.8fr) 26px !important;
+      gap:6px !important;
+      align-items:center !important;
+      padding:8px 0 !important;
+      margin:0 !important;
+      border:0 !important;
+      border-bottom:1px solid #e7eee9 !important;
+      border-radius:0 !important;
+      background:transparent !important;
+      box-shadow:none !important;
+      min-width:0 !important;
+      box-sizing:border-box !important;
+    }
+    .monthly-plan-item-field {
+      display:block !important;
+      min-width:0 !important;
+      grid-column:auto !important;
+    }
+    .monthly-plan-item-field label { display:none !important; }
+    .monthly-plan-item-field input {
+      box-sizing:border-box !important;
+      display:block !important;
+      width:100% !important;
+      min-width:0 !important;
+      min-height:40px !important;
+      padding:8px 6px !important;
+      border:1px solid #cbd5e1 !important;
+      border-radius:9px !important;
+      font-size:12px !important;
+      background:#fff !important;
+    }
+    .monthly-plan-item-row .monthly-item-remove {
+      position:static !important;
+      width:26px !important;
+      height:30px !important;
+      display:flex !important;
+      align-items:center !important;
+      justify-content:center !important;
+      padding:0 !important;
+      border:0 !important;
+      border-radius:8px !important;
+      background:#fee2e2 !important;
+      color:#b91c1c !important;
+      cursor:pointer;
+    }
+    /* Keep identical columns on phones and computers; only typography scales slightly. */
+    @media (max-width:420px) {
+      #monthlyPlanCategoryColumnHead, .monthly-plan-item-row {
+        grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr) minmax(0,.7fr) minmax(0,.8fr) 24px !important;
+        gap:4px !important;
+      }
+      #monthlyPlanCategoryColumnHead strong { font-size:10px !important; }
+      .monthly-plan-item-field input { font-size:11px !important; min-height:38px !important; padding:7px 4px !important; }
+      .monthly-plan-item-row .monthly-item-remove { width:24px !important; }
+    }
+
+
+/* বাজার মেমো: সব ডিভাইসে একই টেবিল লেআউট; ছোট স্ক্রিনে শুধু টেবিলের ভেতরে স্ক্রল */
+.memo-table-wrap{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;border-bottom:1px solid #e2e8f0;padding-bottom:4px;}
+.memo-table{min-width:650px;width:100%;}
+.memo-table-head,.memo-row{display:grid;grid-template-columns:minmax(150px,1.2fr) minmax(160px,1.25fr) minmax(105px,.85fr) minmax(115px,.9fr) 38px;gap:8px;align-items:start;}
+.memo-table-head{padding:0 2px 8px;border-bottom:1px solid #e2e8f0;margin-bottom:8px;}
+.memo-table-head strong{font-size:12px;color:#475569;}
+.memo-field{min-width:0;display:flex;flex-direction:column;gap:4px;}
+.memo-field input{box-sizing:border-box;width:100%;min-width:0;height:44px;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;background:#fff;}
+.memo-field input:focus{outline:2px solid rgba(5,150,105,.18);border-color:#059669;}
+.memo-row{padding:4px 0 8px;border-bottom:1px solid #eef2f7;margin-bottom:6px;}
+.memo-row .memo-remove{height:40px;width:38px;background:#fee2e2;color:#dc2626;border:0;border-radius:10px;cursor:pointer;}
+.memo-table .sk-validation-error{font-size:11px;line-height:1.35;color:#dc2626;white-space:normal;overflow-wrap:anywhere;}
+.memo-table .sk-validation-invalid{border-color:#dc2626!important;background:#fffafa!important;}
+@media(max-width:700px){.memo-table-wrap{margin-right:0;} .memo-table{min-width:650px;}}
+
 </style>
 
   <!-- Blog editor (Word-style formatting) -->
   <link href="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.snow.css" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/quill@1.3.7/dist/quill.min.js"></script>
 
+
+<style id="memo-fit-all-columns-fix">
+/* Keep every memo column visible without horizontal scrolling on phones or desktops. */
+.memo-table-wrap{width:100%;max-width:100%;overflow-x:hidden!important;overflow-y:visible;}
+.memo-table{width:100%!important;min-width:0!important;max-width:100%;}
+.memo-table-head,.memo-row{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1.15fr) minmax(0,.78fr) minmax(0,.82fr) 28px;column-gap:5px;align-items:start;width:100%;box-sizing:border-box;}
+.memo-table-head{padding-left:0;padding-right:0;}
+.memo-table-head strong{font-size:clamp(9px,2.6vw,12px);line-height:1.25;white-space:normal;overflow-wrap:anywhere;}
+.memo-field{min-width:0;width:100%;}
+.memo-field input{width:100%;min-width:0;max-width:100%;box-sizing:border-box;padding:7px 5px;height:42px;font-size:clamp(10px,2.8vw,13px);}
+.memo-field input::placeholder{font-size:clamp(9px,2.4vw,12px);opacity:.8;}
+.memo-row .memo-remove{width:28px;min-width:28px;height:36px;padding:0;display:flex;align-items:center;justify-content:center;}
+.memo-table .sk-validation-error{font-size:10px;line-height:1.25;overflow-wrap:anywhere;}
+@media(max-width:380px){.memo-table-head,.memo-row{column-gap:3px;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) minmax(0,.72fr) minmax(0,.76fr) 24px;} .memo-row .memo-remove{width:24px;min-width:24px;} .memo-field input{padding-left:4px;padding-right:3px;font-size:10px;}}
+</style>
 </head>
 <body class="logged-out">
 
@@ -979,9 +1088,9 @@
           <div class="auth-tab active" id="tabLogin" onclick="switchAuthMode('login')" style="flex:1; text-align:center; padding:6px; border-radius:8px; cursor:pointer; font-weight:600;">লগইন</div>
           <div class="auth-tab" id="tabRegister" onclick="switchAuthMode('register')" style="flex:1; text-align:center; padding:6px; border-radius:8px; cursor:pointer; font-weight:600;">রেজিস্ট্রেশন</div>
         </div>
-        <form id="authForm" onsubmit="handleFirebaseAuth(event)">
+        <form novalidate id="authForm" onsubmit="handleFirebaseAuth(event)">
           <div class="form-group" id="groupName" style="display:none;"><label>নাম</label><input type="text" id="regName" placeholder="আপনার নাম"></div>
-          <div class="form-group"><label>মোবাইল নম্বর বা ইমেল</label><input type="text" id="authPhone" enterkeyhint="next" autocomplete="off" spellcheck="false" placeholder="01712345678 বা জিমেইল" required></div>
+          <div class="form-group"><label id="authPhoneLabel">মোবাইল নম্বর</label><input type="text" id="authPhone" enterkeyhint="next" autocomplete="off" spellcheck="false" inputmode="tel" placeholder="01XXXXXXXXX" required></div>
           <div class="form-group" id="groupPass"><label>পাসওয়ার্ড</label>
             <div style="position:relative;">
               <input type="password" id="authPass" enterkeyhint="next" autocomplete="off" spellcheck="false" placeholder="কমপক্ষে ৬ অক্ষর" required minlength="6" style="padding-right:44px;">
@@ -1522,11 +1631,11 @@
         <div style="width:52px;height:52px;border-radius:16px;background:#ecfdf5;color:#059669;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">
           <i data-lucide="lock-keyhole" style="width:25px;height:25px;"></i>
         </div>
-        <h3 style="font-size:17px;font-weight:800;color:#0f172a;margin-bottom:8px;">Premium Subscription প্রয়োজন</h3>
-        <p style="font-size:12px;line-height:1.6;color:#64748b;margin:0 0 18px;">আপনার Premium মেয়াদ শেষ হয়েছে। নতুন হিসাব সংরক্ষণ করতে একটি Subscription চালু করুন।</p>
+        <h3 id="subscriptionRequiredTitle" style="font-size:17px;font-weight:800;color:#0f172a;margin-bottom:8px;">Smart Khoroch Premium প্রয়োজন</h3>
+        <p id="subscriptionRequiredMessage" style="font-size:12px;line-height:1.6;color:#64748b;margin:0 0 18px;">আপনার পরিবারের আয়-ব্যয়ের হিসাব সুন্দরভাবে পরিচালনা করতে Premium Subscription চালু করুন।</p>
         <div style="display:flex;gap:8px;">
           <button type="button" onclick="closeSubscriptionRequiredModal()" style="flex:1;padding:11px;border:1px solid #cbd5e1;background:#fff;color:#475569;border-radius:10px;font-weight:700;cursor:pointer;">পরে করব</button>
-          <button type="button" onclick="goToSubscriptionFromLock()" style="flex:1;padding:11px;border:none;background:#059669;color:#fff;border-radius:10px;font-weight:800;cursor:pointer;">Subscription চালু করুন</button>
+          <button type="button" onclick="goToSubscriptionFromLock()" style="flex:1;padding:11px;border:none;background:#059669;color:#fff;border-radius:10px;font-weight:800;cursor:pointer;"><span id="subscriptionRequiredAction">Subscription চালু করুন</span></button>
         </div>
       </div>
     </div>
@@ -1536,7 +1645,7 @@
       <div class="modal-content">
         <button onclick="document.getElementById('changePasswordModal').classList.remove('active')" style="position: absolute; top: 20px; right: 20px; background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #475569;"><i data-lucide="x" style="width: 18px; height: 18px;"></i></button>
         <div class="section-head"><h3>পাসওয়ার্ড পরিবর্তন করুন</h3></div>
-        <form id="changePassForm" onsubmit="handlePasswordChange(event)" style="margin-top: 14px;">
+        <form novalidate id="changePassForm" onsubmit="handlePasswordChange(event)" style="margin-top: 14px;">
           <div class="form-group"><label>বর্তমান পাসওয়ার্ড</label><input type="password" id="oldPass" placeholder="••••••••" required></div>
           <div class="form-group"><label>নতুন পাসওয়ার্ড</label><input type="password" id="newPass" placeholder="নতুন পাসওয়ার্ড দিন" required></div>
           <button type="submit" class="btn-submit">পাসওয়ার্ড আপডেট করুন</button>
@@ -1573,7 +1682,7 @@
       <div class="modal-content">
         <button onclick="document.getElementById('incomeModal').classList.remove('active')" style="position: absolute; top: 20px; right: 20px; background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #475569;"><i data-lucide="x" style="width: 18px; height: 18px;"></i></button>
         <div class="section-head"><h3>টাকা জমা যোগ করুন</h3></div>
-        <form id="incomeForm" style="margin-top: 14px;">
+        <form novalidate id="incomeForm" style="margin-top: 14px;">
           <div class="form-group"><label>টাকার পরিমাণ (৳)</label><input type="text" id="incAmount" inputmode="numeric" enterkeyhint="next" pattern="[0-9]*" autocomplete="off" spellcheck="false" placeholder="1500" required oninput="this.value=this.value.replace(/[^0-9]/g,'')"></div>
           <div class="form-group"><label>খাত / বিষয়</label>
             <select id="incCategory" required>
@@ -1612,7 +1721,7 @@
           <button type="button" class="expense-tab-btn" id="btnMemoExpense" onclick="switchExpenseTab('memo')">বাজারের মেমো (ক্যালকুলেটর)</button>
         </div>
 
-        <form id="singleExpenseForm">
+        <form novalidate id="singleExpenseForm">
           <div class="form-group"><label>মোট টাকার পরিমাণ (৳)</label><input type="text" id="expAmount" inputmode="numeric" enterkeyhint="next" pattern="[0-9]*" autocomplete="off" spellcheck="false" placeholder="যেমন: 1500" required oninput="this.value=this.value.replace(/[^0-9]/g,'')"></div>
           <div class="form-group"><label>খাত / বিষয়</label>
             <select id="expCategory" required>
@@ -1645,7 +1754,7 @@
           <button type="submit" class="btn-submit">সংরক্ষণ করুন</button>
         </form>
 
-        <form id="memoExpenseForm" style="display: none;">
+        <form novalidate id="memoExpenseForm" style="display: none;">
           <div class="form-group"><label>মোট টাকার পরিমাণ (৳) [অটো যোগ হবে]</label><input type="text" id="memoTotalAmount" inputmode="numeric" readonly style="background:#f8fafc; font-weight:700; color:#059669;" placeholder="0"></div>
           <div class="form-group"><label>খাত / বিষয়</label>
             <select id="memoCategory" required>
@@ -1675,20 +1784,21 @@
             </select>
           </div>
 
-          <div style="margin-bottom: 12px;">
-            <div style="display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr) minmax(0,.7fr) minmax(0,.8fr) 26px;gap:6px;padding:0 2px 7px;border-bottom:1px solid #e2e8f0;margin-bottom:8px;">
-              <strong style="font-size:11px;color:#475569;">পণ্যের নাম</strong><strong style="font-size:11px;color:#475569;">ধরন/নোট</strong><strong style="font-size:11px;color:#475569;">পরিমাণ</strong><strong style="font-size:11px;color:#475569;text-align:center;">দাম (৳)</strong><span></span>
-            </div>
-            <div id="memoItemsList" style="display: flex; flex-direction: column; gap: 8px;">
-              <div class="memo-row" style="display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,.9fr) minmax(0,.7fr) minmax(0,.8fr) 26px; gap: 6px; align-items: center;">
-                <input type="text" placeholder="নাম" class="memo-name" style="min-width:0;padding:10px 6px;border:1px solid #cbd5e1;border-radius:10px;font-size:12px;">
-                <input type="text" placeholder="বিবরণ" class="memo-description" style="min-width:0;padding:10px 6px;border:1px solid #cbd5e1;border-radius:10px;font-size:12px;">
-                <input type="text" placeholder="পরিমাণ" class="memo-quantity" style="min-width:0;padding:10px 6px;border:1px solid #cbd5e1;border-radius:10px;font-size:12px;">
-                <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" spellcheck="false" placeholder="দাম" class="memo-price" oninput="this.value=this.value.replace(/[^0-9]/g,''); calculateMemoTotal()" style="min-width:0;padding:10px 5px;border:1px solid #cbd5e1;border-radius:10px;font-size:12px;">
-                <button type="button" onclick="this.parentElement.remove(); calculateMemoTotal();" style="background: #fee2e2; color: #dc2626; border: none; padding: 10px; border-radius: 10px; cursor: pointer;"><i data-lucide="trash-2" style="width: 16px; height: 16px;"></i></button>
+          <div style="margin-bottom:12px;">
+            <div class="memo-table-wrap"><div class="memo-table">
+              <div class="memo-table-head"><strong>পণ্যের নাম</strong><strong>বিবরণ (ঐচ্ছিক)</strong><strong>পরিমাণ</strong><strong>দাম (৳)</strong><span></span></div>
+              <div id="memoItemsList" style="display:flex;flex-direction:column;gap:4px;">
+                <div class="memo-row">
+                  <div class="memo-field"><input type="text" placeholder="পণ্যের নাম" class="memo-name" aria-label="পণ্যের নাম"></div>
+                  <div class="memo-field"><input type="text" placeholder="বিবরণ (ঐচ্ছিক)" class="memo-description" aria-label="বিবরণ (ঐচ্ছিক)"></div>
+                  <div class="memo-field"><input type="text" placeholder="পরিমাণ" class="memo-quantity" aria-label="পরিমাণ"></div>
+                  <div class="memo-field"><input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" spellcheck="false" placeholder="দাম" class="memo-price" aria-label="দাম" oninput="this.value=this.value.replace(/[^0-9]/g,''); calculateMemoTotal()"></div>
+                  <button type="button" class="memo-remove" aria-label="পণ্য মুছুন" onclick="removeMemoRow(this)"><i data-lucide="trash-2" style="width:16px;height:16px;"></i></button>
+                </div>
               </div>
-            </div>
-            <button type="button" onclick="addMemoRow()" style="margin-top: 8px; background: #f1f5f9; border: 1px dashed #cbd5e1; padding: 8px; border-radius: 10px; font-weight: 600; color: #475569; cursor: pointer; font-size: 13px; width: 100%;">+ আরও পণ্য যোগ করুন</button>
+            </div></div>
+            <button type="button" onclick="addMemoRow()" style="margin-top:8px;background:#f1f5f9;border:1px dashed #cbd5e1;padding:9px;border-radius:10px;font-weight:600;color:#475569;cursor:pointer;font-size:13px;width:100%;">+ আরও পণ্য যোগ করুন</button>
+            <div id="memoItemsError" class="sk-validation-error" style="display:none;margin-top:6px;"></div>
           </div>
 
           <button type="submit" class="btn-submit">বাজার খরচ সংরক্ষণ করুন</button>
@@ -1723,7 +1833,7 @@
       <div class="modal-content">
         <button type="button" onclick="closeEditTransactionModal()" style="position:absolute;top:20px;right:20px;background:#f1f5f9;border:0;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#475569;"><i data-lucide="x" style="width:18px;height:18px;"></i></button>
         <div class="section-head"><h3 id="editTransactionTitle">লেনদেন এডিট করুন</h3></div>
-        <form id="editTransactionForm" style="margin-top:14px;">
+        <form novalidate id="editTransactionForm" style="margin-top:14px;">
           <div class="form-group" id="editTxTypeWrap"><label>লেনদেনের ধরন</label>
             <select id="editTxType" required onchange="refreshEditTransactionCategories()">
               <option value="income">টাকা জমা</option><option value="expense">খরচ</option>
@@ -1839,7 +1949,7 @@
         <button type="button" onclick="closeMonthlyPlanSavingsAllocationModal()" style="border:1px solid #d1d5db;background:#fff;border-radius:9px;padding:7px 10px;font-weight:700;">✕ বন্ধ করুন</button>
         <h3 id="monthlyPlanSavingsAllocationTitle" style="margin:14px 0 6px;">সঞ্চয়ের বরাদ্দ সম্পাদনা</h3>
         <p style="font-size:12px;color:#64748b;margin:0 0 12px;">এখানে শুধু এই মাসে কত টাকা বরাদ্দ করবেন তা পরিবর্তন হবে। জমা থাকা সঞ্চয় বা লক্ষ্যের মোট পরিমাণ পরিবর্তন হবে না।</p>
-        <form id="monthlyPlanSavingsAllocationForm">
+        <form novalidate id="monthlyPlanSavingsAllocationForm">
           <input type="hidden" id="monthlyPlanSavingsAllocationType">
           <input type="hidden" id="monthlyPlanSavingsAllocationGoalId">
           <div class="form-group"><label>পরিকল্পিত বরাদ্দ (৳)</label><input id="monthlyPlanSavingsAllocationAmount" type="number" min="0" step="1" required inputmode="numeric" placeholder="টাকার পরিমাণ"></div>
@@ -1852,7 +1962,7 @@
       <div class="modal-content">
         <button type="button" onclick="closeSavingsModal('savingsGoalModal')" style="border:1px solid #d1d5db;background:#fff;border-radius:9px;padding:7px 10px;font-weight:700;">← ফিরে যান</button>
         <h3 id="savingsGoalModalTitle">নতুন সঞ্চয়ের লক্ষ্য</h3>
-        <form id="savingsGoalForm">
+        <form novalidate id="savingsGoalForm">
           <div class="form-group"><label>লক্ষ্যের নাম</label><input id="savingsGoalName" maxlength="60" required placeholder="যেমন: বাড়ি তৈরি / নতুন ফোন"></div>
           <div class="form-group"><label>লক্ষ্য পরিমাণ (টাকা)</label><input id="savingsGoalTarget" type="number" min="1" step="1" required placeholder="50000"></div>
           <div class="form-group"><label>প্রাথমিক জমা (ঐচ্ছিক)</label><input id="savingsGoalInitial" type="number" min="0" step="1" value="0"></div>
@@ -1883,7 +1993,7 @@
       <div class="modal-content">
         <button type="button" onclick="closeSavingsModal('savingsMovementModal')" style="border:1px solid #d1d5db;background:#fff;border-radius:9px;padding:7px 10px;font-weight:700;">← ফিরে যান</button>
         <h3 id="savingsMovementTitle">সঞ্চয় লেনদেন</h3>
-        <form id="savingsMovementForm">
+        <form novalidate id="savingsMovementForm">
           <input type="hidden" id="savingsMovementType">
           <input type="hidden" id="savingsMovementTargetType">
           <input type="hidden" id="savingsMovementTargetId">
@@ -1997,10 +2107,11 @@
       </div>
       <p style="font-size:12px;color:#64748b;margin:0;line-height:1.5;text-align:center;">ভবিষ্যতে প্রয়োজন হবে এমন জিনিসের তালিকা তৈরি করুন, যাতে পরবর্তী মাসের বাজেটে সেগুলোর খরচ পরিকল্পনা করতে পারেন।</p>
 
-      <div style="background:#f8fffb;border:1px solid #dff3e7;border-radius:16px;padding:12px;margin-top:10px;display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;">
-        <div style="flex:1;min-width:150px;"><label style="display:block;font-size:11px;font-weight:700;color:#475569;margin-bottom:5px;">প্রয়োজনের নাম</label><input id="needNameInput" type="text" placeholder="যেমন: বাজারের ব্যাগ" style="width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;outline:none;"></div>
-        <div style="width:38%;min-width:120px;"><label style="display:block;font-size:11px;font-weight:700;color:#475569;margin-bottom:5px;">আনুমানিক দাম (ঐচ্ছিক)</label><input id="needPriceInput" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" spellcheck="false" placeholder="৳ 0" style="width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;outline:none;" onbeforeinput="if(event.data && /[^0-9]/.test(event.data)) event.preventDefault()" oninput="this.value=this.value.replace(/[^0-9]/g,'')" onpaste="setTimeout(() => { this.value=this.value.replace(/[^0-9]/g,''); }, 0)"></div>
-        <button type="button" onclick="saveNewNeedFromForm()" style="border:0;background:#059669;color:#fff;border-radius:10px;padding:11px 14px;font-weight:800;cursor:pointer;white-space:nowrap;">যোগ করুন</button>
+      <button type="button" onclick="toggleNeedEntryForm(true)" style="margin-top:10px;border:0;background:#059669;color:#fff;border-radius:10px;padding:11px 14px;font-weight:800;cursor:pointer;">＋ প্রয়োজন যোগ করুন</button>
+      <div id="needEntryForm" style="display:none;background:#f8fffb;border:1px solid #dff3e7;border-radius:16px;padding:12px;margin-top:10px;gap:8px;align-items:flex-end;flex-wrap:wrap;">
+        <div style="flex:1;min-width:150px;"><label style="display:block;font-size:11px;font-weight:700;color:#475569;margin-bottom:5px;">প্রয়োজনের নাম</label><input id="needNameInput" type="text" required placeholder="যেমন: বাজারের ব্যাগ" style="width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;outline:none;"></div>
+        <div style="width:38%;min-width:120px;"><label style="display:block;font-size:11px;font-weight:700;color:#475569;margin-bottom:5px;">আনুমানিক দাম</label><input id="needPriceInput" type="text" required inputmode="numeric" pattern="[0-9]*" autocomplete="off" spellcheck="false" placeholder="৳ 0" style="width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;outline:none;" onbeforeinput="if(event.data && /[^0-9]/.test(event.data)) event.preventDefault()" oninput="this.value=this.value.replace(/[^0-9]/g,'')" onpaste="setTimeout(() => { this.value=this.value.replace(/[^0-9]/g,''); }, 0)"></div>
+        <button type="button" onclick="saveNewNeedFromForm()" style="border:0;background:#059669;color:#fff;border-radius:10px;padding:11px 14px;font-weight:800;cursor:pointer;white-space:nowrap;">সংরক্ষণ করুন</button>
       </div>
 
       <div id="needsEstimatedTotalCard" style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:14px;padding:10px 12px;margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
@@ -2288,6 +2399,7 @@
     let currentUserGlobal = null;
     let currentSubscriptionActive = false;
     let currentSubscriptionReason = '';
+    let currentSubscriptionEverStarted = false;
     let transactionSaveInFlight = false;
 
     function valueToMillis(value, fallback = 0) {
@@ -2316,13 +2428,16 @@
       if (!activeUser || activeUser.email === ADMIN_EMAIL) { currentSubscriptionActive=true; currentSubscriptionReason='admin'; return true; }
       try {
         const snap = await getDoc(doc(db,'users',activeUser.uid));
-        const state = evaluateUserAccess(snap.exists()?snap.data():{});
+        const userData = snap.exists()?snap.data():{};
+        currentSubscriptionEverStarted = !!(userData.subscriptionStartedAt || userData.subscriptionCancelledAt || (userData.isSubscribed && Number(userData.subDays) > 0));
+        const state = evaluateUserAccess(userData);
         currentSubscriptionActive=state.active;
         currentSubscriptionReason=state.type;
         return state.active;
       } catch(err) {
         console.error('Subscription access check failed:',err);
         currentSubscriptionActive=false;
+        currentSubscriptionEverStarted=false;
         currentSubscriptionReason='error';
         return false;
       }
@@ -2332,11 +2447,126 @@
     window.closeSubscriptionRequiredModal=closeSubscriptionRequiredModal;
     window.goToSubscriptionFromLock=function(){ closeSubscriptionRequiredModal(); window.openSubscriptionModal(); };
 
+    // অভিন্ন ইনলাইন যাচাই: সব ভুল ফিল্ডে বার্তা, সংশোধন হলেই বার্তা নিজে থেকে সরে যাবে।
+    function skErrorNode(el, create=true) {
+      if (!el) return null;
+      const parent = el.parentElement;
+      let node = parent?.querySelector(':scope > .sk-validation-error[data-for="'+(el.id||'')+'"]');
+      if (!node && create) {
+        node=document.createElement('div'); node.className='sk-validation-error';
+        node.dataset.for=el.id||('field-'+Math.random().toString(36).slice(2));
+        if(!el.id) el.dataset.skValidationKey=node.dataset.for;
+        node.dataset.for=el.id||el.dataset.skValidationKey;
+        el.insertAdjacentElement('afterend',node);
+      }
+      return node;
+    }
+    function skClearFieldError(el) {
+      if(!el) return;
+      el.classList.remove('sk-validation-invalid');
+      const key=el.id||el.dataset.skValidationKey||'';
+      el.parentElement?.querySelectorAll('.sk-validation-error').forEach(n=>{if(n.dataset.for===key)n.remove();});
+    }
+    function skShowFieldError(el,message) {
+      if(!el) return;
+      el.classList.add('sk-validation-invalid');
+      const node=skErrorNode(el,true); if(node) node.textContent=message;
+    }
+    function skFieldLabel(el) {
+      if(!el) return 'এই তথ্য';
+      const explicit = el.getAttribute('aria-label') || el.dataset.validationLabel;
+      if(explicit) return explicit.trim();
+      const id = el.id;
+      if(id) {
+        const label = document.querySelector('label[for="'+CSS.escape(id)+'"]');
+        if(label && label.textContent.trim()) return label.textContent.trim().replace(/[：:]$/,'');
+      }
+      const group = el.closest('.form-group,.input-group,.field-group');
+      const label = group?.querySelector('label');
+      if(label && label.textContent.trim()) return label.textContent.trim().replace(/[：:]$/,'');
+      const prev = el.previousElementSibling;
+      if(prev && /^(LABEL|SPAN|STRONG)$/i.test(prev.tagName) && prev.textContent.trim()) return prev.textContent.trim().replace(/[：:]$/,'');
+      return el.tagName === 'SELECT' ? 'একটি অপশন' : 'এই তথ্য';
+    }
+    function skFieldMessage(el,messages={}) {
+      const value=String(el.value??'').trim();
+      const label=skFieldLabel(el);
+      if(el.required && !value) {
+        if(messages[el.id]) return messages[el.id];
+        return el.tagName==='SELECT' ? 'অনুগ্রহ করে '+label+' নির্বাচন করুন।' : 'অনুগ্রহ করে '+label+' লিখুন।';
+      }
+      if(value && !el.checkValidity()) return messages[el.id]||'অনুগ্রহ করে '+label+' সঠিকভাবে লিখুন।';
+      return '';
+    }
+    function validateSaveForm(formOrId, messages = {}) {
+      const form = typeof formOrId === 'string' ? document.getElementById(formOrId) : formOrId;
+      if (!form) return true;
+      const fields=Array.from(form.querySelectorAll('input,select,textarea')).filter(el=>!el.disabled&&el.type!=='hidden'&&!el.readOnly);
+      fields.forEach(skClearFieldError);
+      const invalid=[];
+      fields.forEach(el=>{const msg=skFieldMessage(el,messages); if(msg){skShowFieldError(el,msg);invalid.push(el);}});
+      if(invalid.length){invalid[0].focus({preventScroll:false});invalid[0].scrollIntoView({behavior:'smooth',block:'center'});return false;}
+      return true;
+    }
+    function validateFieldValue(el, message, test) {
+      if (!el) return false;
+      skClearFieldError(el);
+      if (!test(String(el.value ?? '').trim())) { skShowFieldError(el,message); el.focus(); el.scrollIntoView({behavior:'smooth',block:'center'}); return false; }
+      return true;
+    }
+    // ধারাবাহিক ইনলাইন Validation: একবারে প্রথম ভুল ঘরটি দেখায়; ঠিক হলে পরেরটি দেখায়।
+    function skShowNextSequentialError(root, checks) {
+      if (!root) return false;
+      checks.forEach(([el]) => { if (el) skClearFieldError(el); });
+      const next = checks.find(([el, valid]) => el && !valid);
+      if (!next) return false;
+      const [el, , message] = next;
+      skShowFieldError(el, message);
+      el.focus({preventScroll:true});
+      el.scrollIntoView({behavior:'smooth',block:'center'});
+      return true;
+    }
+    function skBindSequentialValidation(root, getChecks) {
+      // ধারাবাহিক Validation শুধু Save/Submit চাপার সময় চলবে।
+      // টাইপ করার সময় ফোকাস বা নির্দেশনা স্বয়ংক্রিয়ভাবে অন্য ঘরে যাবে না।
+      if (!root || root.dataset.sequentialValidationBound === '1') return;
+      root.dataset.sequentialValidationBound = '1';
+      // ইচ্ছাকৃতভাবে input/change listener নেই; প্রতিবার Save-এ
+      // validateMemoRows / readMonthlyPlanCategoryForm / editMemoChecks
+      // প্রথম অসম্পূর্ণ ঘরটি দেখাবে।
+    }
+    // Native browser bubbles (e.g. 'Please fill out this field') are disabled via novalidate.
+    // Capture form submits first and show the same inline Bengali messages across the app.
+    document.addEventListener('submit', function(e) {
+      const form=e.target;
+      if(!(form instanceof HTMLFormElement)) return;
+      // Login/Registration has its own ordered validation in handleFirebaseAuth.
+      // Exclude authForm here; otherwise the global validator displays every empty field at once.
+      if(form.id === 'authForm') return;
+      if(!validateSaveForm(form)) { e.preventDefault(); e.stopImmediatePropagation(); }
+    }, true);
+
+    document.addEventListener('input',e=>{const el=e.target;if(!el?.matches?.('input,select,textarea'))return;const key=el.id||el.dataset.skValidationKey;if(!key)return;const existing=el.parentElement?.querySelector('.sk-validation-error[data-for="'+key+'"]');if(existing&&!skFieldMessage(el,{}))skClearFieldError(el);});
+    document.addEventListener('change',e=>{const el=e.target;if(!el?.matches?.('input,select,textarea'))return;const key=el.id||el.dataset.skValidationKey;const existing=key&&el.parentElement?.querySelector('.sk-validation-error[data-for="'+key+'"]');if(existing&&!skFieldMessage(el,{}))skClearFieldError(el);});
+
     async function requireActiveSubscriptionForSave(){
       if(!requireLogin()) return false;
       const ok=await refreshSubscriptionAccess();
       if(ok) return true;
-      document.getElementById('subscriptionRequiredModal')?.classList.add('active');
+      const modal = document.getElementById('subscriptionRequiredModal');
+      const title = document.getElementById('subscriptionRequiredTitle');
+      const message = document.getElementById('subscriptionRequiredMessage');
+      const action = document.getElementById('subscriptionRequiredAction');
+      if (currentSubscriptionEverStarted) {
+        if (title) title.textContent = 'আপনার Premium মেয়াদ শেষ হয়েছে';
+        if (message) message.textContent = 'আপনার আগের সব আয়-ব্যয়, বাজেট ও সঞ্চয়ের হিসাব নিরাপদে সংরক্ষিত আছে। নতুন তথ্য যোগ বা পরিবর্তন করতে Subscription নবায়ন করুন।';
+        if (action) action.textContent = 'Subscription নবায়ন করুন';
+      } else {
+        if (title) title.textContent = 'Smart Khoroch Premium প্রয়োজন';
+        if (message) message.textContent = 'আপনার পরিবারের আয়-ব্যয়ের হিসাব সুন্দরভাবে পরিচালনা করতে Premium Subscription চালু করুন।';
+        if (action) action.textContent = 'Subscription চালু করুন';
+      }
+      modal?.classList.add('active');
       if(window.lucide) lucide.createIcons();
       return false;
     }
@@ -2408,9 +2638,12 @@
           switchTab('dashboard', false);
         } else {
           document.getElementById('trialBadgeText').textContent = 'সাবস্ক্রিপশন প্রয়োজন';
-          document.getElementById('paywallScreen').classList.add('active');
+          // Subscription is optional to browse: after login always open Dashboard.
+          // The existing save-time Subscription Lock remains responsible for write access.
+          document.getElementById('paywallScreen').classList.remove('active');
           document.getElementById('profileStatusBadge').textContent = 'মেয়াদোত্তীর্ণ';
           document.getElementById('profileExpiry').textContent = 'মেয়াদ শেষ';
+          switchTab('dashboard', false);
         }
       } else {
         document.body.classList.remove('admin-mode');
@@ -2419,7 +2652,7 @@
         bottomNav.style.display = 'none';
         profileCard.style.display = 'none';
         authBox.style.display = 'block';
-        switchTab('settings');
+        switchTab('settings', false);
       }
       navigationReady = true;
       const loadingScreen = document.getElementById('dataLoadingScreen');
@@ -2450,6 +2683,25 @@
       if (window.lucide) lucide.createIcons();
     };
 
+    function clearAuthInlineErrors() {
+      document.querySelectorAll('#authForm .auth-inline-error').forEach(el => el.remove());
+      ['regName','authPhone','authPass','authPassConfirm'].forEach(id => {
+        const el=document.getElementById(id); if(el) el.classList.remove('auth-field-invalid');
+      });
+    }
+    function showAuthFieldError(fieldId, message) {
+      clearAuthInlineErrors();
+      const field=document.getElementById(fieldId);
+      if(!field) return;
+      field.classList.add('auth-field-invalid');
+      const group=field.closest('.form-group');
+      if(!group) return;
+      const error=document.createElement('div');
+      error.className='auth-inline-error';
+      error.textContent=message;
+      group.appendChild(error);
+    }
+
     window.handleFirebaseAuth = async function(e) {
       e.preventDefault();
       const phoneOrEmail = document.getElementById('authPhone').value.trim();
@@ -2462,37 +2714,52 @@
       };
       if (errorBox) { errorBox.textContent = ''; errorBox.style.display = 'none'; }
       
-      if (!phoneOrEmail.includes('@') && /[^0-9]/.test(phoneOrEmail)) {
-        showError('মোবাইল নম্বরে শুধু ইংরেজি সংখ্যা (0-9) ব্যবহার করুন।');
-        return;
+      if (authMode === 'register') {
+        // Validate one field per submit; place the message directly below that field.
+        clearAuthInlineErrors();
+        if (!name) { showAuthFieldError('regName','আপনার নাম লিখুন'); return; }
+        if (!/^01[3-9][0-9]{8}$/.test(phoneOrEmail)) {
+          showAuthFieldError('authPhone','সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন');
+          return;
+        }
+        if (pass.length < 6) {
+          showAuthFieldError('authPass','পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে');
+          return;
+        }
+        const confirmPass = document.getElementById('authPassConfirm')?.value.trim() || '';
+        if (!confirmPass) {
+          showAuthFieldError('authPassConfirm','পাসওয়ার্ড নিশ্চিত করুন');
+          return;
+        }
+        if (pass !== confirmPass) {
+          showAuthFieldError('authPassConfirm','পাসওয়ার্ড দুটি মিলছে না');
+          return;
+        }
+      } else {
+        // Login validation: show only one missing/invalid field message at a time,
+        // directly below the relevant input (same inline style as registration).
+        clearAuthInlineErrors();
+        if (!phoneOrEmail) {
+          showAuthFieldError('authPhone','মোবাইল নম্বর লিখুন');
+          return;
+        }
+        // Keep existing login compatibility: old mobile-based and email-based accounts can still sign in.
+        if (!phoneOrEmail.includes('@') && /[^0-9]/.test(phoneOrEmail)) {
+          showAuthFieldError('authPhone','মোবাইল নম্বরে শুধু ইংরেজি সংখ্যা (0-9) ব্যবহার করুন');
+          return;
+        }
+        if (!pass) {
+          showAuthFieldError('authPass','পাসওয়ার্ড লিখুন');
+          return;
+        }
       }
 
       const email = phoneOrEmail.includes('@') ? phoneOrEmail : `${phoneOrEmail}@smartkhoroch.app`;
 
       if (authMode === 'register') {
-        if (!name) { showError('আপনার নাম লিখুন।'); return; }
         submitBtn.disabled = true;
         submitBtn.textContent = 'রেজিস্ট্রেশন হচ্ছে...';
         try {
-          const confirmPass = document.getElementById('authPassConfirm')?.value.trim() || '';
-          if (pass.length < 6) {
-            showError('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।');
-            submitBtn.disabled = false;
-            submitBtn.textContent = 'রেজিস্ট্রেশন করুন';
-            return;
-          }
-          if (!confirmPass) {
-            showError('পাসওয়ার্ড নিশ্চিত করুন।');
-            submitBtn.disabled = false;
-            submitBtn.textContent = 'রেজিস্ট্রেশন করুন';
-            return;
-          }
-          if (pass !== confirmPass) {
-            showError('দুটি পাসওয়ার্ড মিলছে না।');
-            submitBtn.disabled = false;
-            submitBtn.textContent = 'রেজিস্ট্রেশন করুন';
-            return;
-          }
           const cred = await createUserWithEmailAndPassword(auth, email, pass);
           await setDoc(doc(db, "users", cred.user.uid), {
             name,
@@ -2514,7 +2781,7 @@
           });
         } catch (err) {
           if (err?.code === 'auth/email-already-in-use') {
-            showError('এই নম্বর দিয়ে ইতিমধ্যে একটি অ্যাকাউন্ট খোলা আছে।');
+            showAuthFieldError('authPhone','এই নম্বর দিয়ে ইতিমধ্যে একটি অ্যাকাউন্ট খোলা আছে।');
           } else {
             showError('রেজিস্ট্রেশন করা যায়নি। তথ্যগুলো সঠিকভাবে দিন।');
           }
@@ -3582,11 +3849,13 @@
     }
 
     async function persistCustomCategories() {
+      if (!(await requireActiveSubscriptionForSave())) throw new Error('Subscription required');
       const activeUser = getActiveUser();
       if (!activeUser) throw new Error('Login required');
       await setDoc(doc(db, 'users', activeUser.uid), { customCategories }, { merge: true });
       populateCategorySelects();
       renderCustomCategoryList();
+      return true;
     }
 
     window.toggleMoreSettings = function() {
@@ -3958,6 +4227,7 @@
     }
 
     async function saveBudgetToCloud(value) {
+      if (!(await requireActiveSubscriptionForSave())) return false;
       const activeUser = auth.currentUser || currentUserGlobal;
       if (!activeUser || !activeUser.uid) { console.error('Budget save: no authenticated user'); return false; }
       const now = new Date();
@@ -4054,9 +4324,13 @@
 
     window.switchAuthMode = function(mode) {
       authMode = mode;
+      clearAuthInlineErrors();
       document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
       document.getElementById('tabRegister').classList.toggle('active', mode === 'register');
       document.getElementById('groupName').style.display = mode === 'register' ? 'block' : 'none';
+      document.getElementById('authPhoneLabel').textContent = 'মোবাইল নম্বর';
+      document.getElementById('authPhone').placeholder = mode === 'register' ? '01XXXXXXXXX' : 'মোবাইল নম্বর';
+      document.getElementById('authPhone').inputMode = 'tel';
       document.getElementById('groupPassConfirm').style.display = mode === 'register' ? 'block' : 'none';
       document.getElementById('forgotPassWrapper').style.display = mode === 'register' ? 'none' : 'block';
       document.getElementById('authSubmitBtn').textContent = mode === 'register' ? 'রেজিস্ট্রেশন করুন' : 'লগইন';
@@ -4164,63 +4438,69 @@
     }
 
     function bindMemoRowKeyboard(row) {
-      const name = row.querySelector('.memo-name');
-      const description = row.querySelector('.memo-description');
-      const quantity = row.querySelector('.memo-quantity');
-      const price = row.querySelector('.memo-price');
-      if (!name || !description || !quantity || !price || row.dataset.keyboardBound === '1') return;
-      row.dataset.keyboardBound = '1';
+      const name=row.querySelector('.memo-name'), description=row.querySelector('.memo-description'), quantity=row.querySelector('.memo-quantity'), price=row.querySelector('.memo-price');
+      if(!name||!description||!quantity||!price||row.dataset.keyboardBound==='1') return;
+      row.dataset.keyboardBound='1';
       [name,description,quantity,price].forEach(el=>el.setAttribute('enterkeyhint','next'));
-      name.addEventListener('keydown', (event) => {
-        if (event.key !== 'Enter') return;
-        event.preventDefault();
-        description.focus();
-      });
-      description.addEventListener('keydown', (event) => { if(event.key==='Enter'){event.preventDefault();quantity.focus();} });
-      quantity.addEventListener('keydown', (event) => { if(event.key==='Enter'){event.preventDefault();price.focus();} });
-      price.addEventListener('keydown', (event) => {
-        if (event.key !== 'Enter') return;
-        event.preventDefault();
-        if (!name.value.trim()) { name.focus(); return; }
-        if (!price.value.trim() || Number(price.value) <= 0) { price.focus(); return; }
-        addMemoRow(true);
-      });
+      name.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();description.focus();}});
+      description.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();quantity.focus();}});
+      quantity.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();price.focus();}});
+      price.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(!validateMemoRows())return;addMemoRow(true);}});
     }
 
-    window.addMemoRow = function(focusNew = false) {
-      const container = document.getElementById('memoItemsList');
-      if (!container) return null;
-      const row = document.createElement('div');
-      row.className = 'memo-row';
-      row.style.cssText = 'display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,.9fr) minmax(0,.7fr) minmax(0,.8fr) 26px; gap: 6px; align-items: center;';
-      row.innerHTML = `
-        <input type="text" placeholder="নাম" class="memo-name" enterkeyhint="next" style="min-width:0;padding:10px 6px;border:1px solid #cbd5e1;border-radius:10px;font-size:12px;">
-        <input type="text" placeholder="বিবরণ" class="memo-description" enterkeyhint="next" style="min-width:0;padding:10px 6px;border:1px solid #cbd5e1;border-radius:10px;font-size:12px;">
-        <input type="text" placeholder="পরিমাণ" class="memo-quantity" enterkeyhint="next" style="min-width:0;padding:10px 6px;border:1px solid #cbd5e1;border-radius:10px;font-size:12px;">
-        <input type="text" inputmode="numeric" enterkeyhint="next" pattern="[0-9]*" autocomplete="off" spellcheck="false" placeholder="দাম" class="memo-price" oninput="this.value=this.value.replace(/[^0-9]/g,''); calculateMemoTotal()" style="padding: 10px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 13px;">
-        <button type="button" onclick="this.parentElement.remove(); calculateMemoTotal();" style="background: #fee2e2; color: #dc2626; border: none; padding: 10px; border-radius: 10px; cursor: pointer;"><i data-lucide="trash-2" style="width: 16px; height: 16px;"></i></button>
-      `;
-      container.appendChild(row);
-      bindMemoRowKeyboard(row);
-      if(window.lucide) lucide.createIcons();
-      if (focusNew) setTimeout(() => row.querySelector('.memo-name')?.focus(), 0);
-      return row;
+    function memoRowChecks(){
+      const checks=[];
+      [...document.querySelectorAll('#memoItemsList .memo-row')].forEach(row=>{
+        const name=row.querySelector('.memo-name'), quantity=row.querySelector('.memo-quantity'), price=row.querySelector('.memo-price');
+        checks.push([name,!!name?.value.trim(),'অনুগ্রহ করে পণ্যের নাম লিখুন।']);
+        checks.push([quantity,!!quantity?.value.trim(),'পরিমাণ লিখুন']);
+        checks.push([price,!!price?.value.trim() && Number(price.value)>0,'সঠিক দাম লিখুন']);
+      });
+      return checks;
     }
-
-    window.resetMemoRows = function() {
-      const container = document.getElementById('memoItemsList');
-      if (!container) return;
-      container.innerHTML = `
-        <div class="memo-row" style="display: grid; grid-template-columns: 1.2fr 1fr .7fr auto; gap: 6px; align-items: center;">
-          <input type="text" placeholder="নাম" class="memo-name" enterkeyhint="next" style="min-width:0;padding:10px 6px;border:1px solid #cbd5e1;border-radius:10px;font-size:12px;">
-          <input type="text" placeholder="বিবরণ" class="memo-description" enterkeyhint="next" style="min-width:0;padding:10px 6px;border:1px solid #cbd5e1;border-radius:10px;font-size:12px;">
-          <input type="text" placeholder="পরিমাণ" class="memo-quantity" enterkeyhint="next" style="min-width:0;padding:10px 6px;border:1px solid #cbd5e1;border-radius:10px;font-size:12px;">
-          <input type="text" inputmode="numeric" enterkeyhint="next" pattern="[0-9]*" autocomplete="off" spellcheck="false" placeholder="দাম" class="memo-price" oninput="this.value=this.value.replace(/[^0-9]/g,''); calculateMemoTotal()" style="padding: 10px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 13px;">
-          <button type="button" onclick="this.parentElement.remove(); calculateMemoTotal();" style="background: #fee2e2; color: #dc2626; border: none; padding: 10px; border-radius: 10px; cursor: pointer;"><i data-lucide="trash-2" style="width: 16px; height: 16px;"></i></button>
-        </div>`;
-      bindMemoRowKeyboard(container.querySelector('.memo-row'));
-      document.getElementById('memoTotalAmount').value = '';
-      if(window.lucide) lucide.createIcons();
+    function clearMemoRowsValidation(){
+      document.querySelectorAll('#memoItemsList .memo-row input').forEach(skClearFieldError);
+      const summary=document.getElementById('memoItemsError'); if(summary){summary.textContent='';summary.style.display='none';}
+    }
+    function validateMemoRows(){
+      const root=document.getElementById('memoItemsList');
+      const rows=[...document.querySelectorAll('#memoItemsList .memo-row')];
+      if(!rows.length){const summary=document.getElementById('memoItemsError');if(summary){summary.textContent='কমপক্ষে একটি পণ্য যোগ করুন।';summary.style.display='block';}return false;}
+      if(root) root.dataset.sequentialValidationActive='1';
+      const checks=memoRowChecks();
+      const invalid=skShowNextSequentialError(root,checks);
+      const total=rows.reduce((sum,row)=>sum+(Number(row.querySelector('.memo-price')?.value)||0),0);
+      return !invalid && total>0;
+    }
+    skBindSequentialValidation(document.getElementById('memoItemsList'), memoRowChecks);
+    window.removeMemoRow=function(button){
+      const rows=document.querySelectorAll('#memoItemsList .memo-row');
+      if(rows.length<=1){const row=rows[0];row.querySelectorAll('input').forEach(el=>{el.value='';skClearFieldError(el);});}
+      else button.closest('.memo-row')?.remove();
+      calculateMemoTotal();
+    };
+    window.addMemoRow = function(focusNew=false){
+      const container=document.getElementById('memoItemsList'); if(!container)return null;
+      const row=document.createElement('div'); row.className='memo-row';
+      row.innerHTML=`
+        <div class="memo-field"><input type="text" placeholder="পণ্যের নাম" class="memo-name" aria-label="পণ্যের নাম"></div>
+        <div class="memo-field"><input type="text" placeholder="বিবরণ (ঐচ্ছিক)" class="memo-description" aria-label="বিবরণ (ঐচ্ছিক)"></div>
+        <div class="memo-field"><input type="text" placeholder="পরিমাণ" class="memo-quantity" aria-label="পরিমাণ"></div>
+        <div class="memo-field"><input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" spellcheck="false" placeholder="দাম" class="memo-price" aria-label="দাম" oninput="this.value=this.value.replace(/[^0-9]/g,''); calculateMemoTotal()"></div>
+        <button type="button" class="memo-remove" aria-label="পণ্য মুছুন" onclick="removeMemoRow(this)"><i data-lucide="trash-2" style="width:16px;height:16px;"></i></button>`;
+      container.appendChild(row); bindMemoRowKeyboard(row); if(window.lucide)lucide.createIcons();
+      if(focusNew)setTimeout(()=>row.querySelector('.memo-name')?.focus(),0); return row;
+    };
+    window.resetMemoRows=function(){
+      const container=document.getElementById('memoItemsList');if(!container)return;
+      container.innerHTML=`<div class="memo-row">
+        <div class="memo-field"><input type="text" placeholder="পণ্যের নাম" class="memo-name" aria-label="পণ্যের নাম"></div>
+        <div class="memo-field"><input type="text" placeholder="বিবরণ (ঐচ্ছিক)" class="memo-description" aria-label="বিবরণ (ঐচ্ছিক)"></div>
+        <div class="memo-field"><input type="text" placeholder="পরিমাণ" class="memo-quantity" aria-label="পরিমাণ"></div>
+        <div class="memo-field"><input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" spellcheck="false" placeholder="দাম" class="memo-price" aria-label="দাম" oninput="this.value=this.value.replace(/[^0-9]/g,''); calculateMemoTotal()"></div>
+        <button type="button" class="memo-remove" aria-label="পণ্য মুছুন" onclick="removeMemoRow(this)"><i data-lucide="trash-2" style="width:16px;height:16px;"></i></button>
+      </div>`;
+      bindMemoRowKeyboard(container.querySelector('.memo-row')); document.getElementById('memoTotalAmount').value=''; clearMemoRowsValidation(); if(window.lucide)lucide.createIcons();
     };
 
     window.calculateMemoTotal = function() {
@@ -4279,8 +4559,7 @@
       const submitBtn = document.querySelector('#incomeForm button[type="submit"]');
       if (submitBtn) submitBtn.disabled = true;
       try {
-        if (!(await requireActiveSubscriptionForSave())) return;
-
+        if (!validateSaveForm('incomeForm', {incAmount:'টাকার পরিমাণ লিখুন',incCategory:'জমার খাত নির্বাচন করুন',incMethod:'পেমেন্ট মাধ্যম নির্বাচন করুন'})) return;
         const amount = parseFloat(document.getElementById('incAmount').value);
         const category = document.getElementById('incCategory').value;
         const method = document.getElementById('incMethod').value;
@@ -4289,6 +4568,7 @@
           alert('সঠিক টাকার পরিমাণ দিন!');
           return;
         }
+        if (!(await requireActiveSubscriptionForSave())) return;
 
         const createdAt = new Date();
         const ref = doc(collection(db, 'users', currentUserGlobal.uid, 'transactions'));
@@ -4318,8 +4598,7 @@
       const submitBtn = document.querySelector('#singleExpenseForm button[type="submit"]');
       if (submitBtn) submitBtn.disabled = true;
       try {
-        if (!(await requireActiveSubscriptionForSave())) return;
-
+        if (!validateSaveForm('singleExpenseForm', {expAmount:'টাকার পরিমাণ লিখুন',expCategory:'খরচের খাত নির্বাচন করুন',expMethod:'পেমেন্ট মাধ্যম নির্বাচন করুন'})) return;
         const amount = parseFloat(document.getElementById('expAmount').value);
         const category = document.getElementById('expCategory').value;
         const method = document.getElementById('expMethod').value;
@@ -4328,6 +4607,7 @@
           alert('সঠিক টাকার পরিমাণ দিন!');
           return;
         }
+        if (!(await requireActiveSubscriptionForSave())) return;
 
         const createdAt = new Date();
         const ref = doc(collection(db, 'users', currentUserGlobal.uid, 'transactions'));
@@ -4357,13 +4637,11 @@
       const submitBtn = document.querySelector('#memoExpenseForm button[type="submit"]');
       if (submitBtn) submitBtn.disabled = true;
       try {
-        if (!(await requireActiveSubscriptionForSave())) return;
-
+        if (!validateSaveForm('memoExpenseForm', {memoCategory:'খরচের খাত নির্বাচন করুন',memoMethod:'পেমেন্ট মাধ্যম নির্বাচন করুন'})) return;
+        if (!validateMemoRows()) return;
         const totalAmount = parseFloat(document.getElementById('memoTotalAmount').value) || 0;
-        if(totalAmount <= 0) {
-          alert('দয়া করে মেমোতে সঠিক পণ্যের দাম লিখুন!');
-          return;
-        }
+        if(totalAmount <= 0) return;
+        if (!(await requireActiveSubscriptionForSave())) return;
 
         const category = document.getElementById('memoCategory').value;
         const method = document.getElementById('memoMethod').value;
@@ -4440,6 +4718,16 @@
       return items;
     }
 
+    function editMemoChecks(){
+      const checks=[];
+      document.querySelectorAll('#editMemoItemsList .edit-memo-row').forEach(row=>{
+        const name=row.querySelector('.edit-memo-name'), price=row.querySelector('.edit-memo-price');
+        checks.push([name,!!name?.value.trim(),'অনুগ্রহ করে পণ্যের নাম লিখুন।']);
+        checks.push([price,!!price?.value.trim() && Number(price.value)>0,'সঠিক দাম লিখুন']);
+      });
+      return checks;
+    }
+    skBindSequentialValidation(document.getElementById('editMemoItemsList'), editMemoChecks);
     window.addEditMemoRow = function(name = '', price = '') {
       const list = document.getElementById('editMemoItemsList');
       if (!list) return;
@@ -4520,6 +4808,7 @@
     document.getElementById('editTransactionForm').addEventListener('submit', async function(e) {
       e.preventDefault();
       if (!currentUserGlobal || !editingTransactionId) return alert('লেনদেনটি পাওয়া যায়নি।');
+      if (!validateSaveForm('editTransactionForm', {editTxAmount:'টাকার পরিমাণ লিখুন',editTxCategory:'খাত নির্বাচন করুন',editTxMethod:'পেমেন্ট মাধ্যম নির্বাচন করুন'})) return;
       const amount = Number(document.getElementById('editTxAmount').value);
       const type = document.getElementById('editTxType').value;
       const category = document.getElementById('editTxCategory').value;
@@ -4528,15 +4817,20 @@
       let finalAmount = amount;
       if (editingMemoMode) {
         const rows = [...document.querySelectorAll('#editMemoItemsList .edit-memo-row')];
+        const editRoot=document.getElementById('editMemoItemsList');
+        if(editRoot) editRoot.dataset.sequentialValidationActive='1';
+        const editChecks=editMemoChecks();
+        if(!editChecks.length) return;
+        if(skShowNextSequentialError(editRoot,editChecks)) return;
         const items = rows.map(row => ({
           name: row.querySelector('.edit-memo-name')?.value.trim() || '',
           price: Number(row.querySelector('.edit-memo-price')?.value) || 0
-        })).filter(item => item.name && item.price > 0);
-        if (!items.length) return alert('কমপক্ষে একটি পণ্যের নাম ও সঠিক দাম দিন।');
+        }));
         finalAmount = items.reduce((sum, item) => sum + item.price, 0);
         note = items.map(item => `${item.name} (৳${item.price})`).join(', ');
       }
       if (!Number.isFinite(finalAmount) || finalAmount <= 0) return alert('সঠিক টাকার পরিমাণ দিন।');
+      if (!(await requireActiveSubscriptionForSave())) return;
       const saveBtn = document.getElementById('editTxSaveBtn');
       if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = 'সেভ হচ্ছে...'; }
       try {
@@ -4582,6 +4876,7 @@
       document.getElementById('deleteTxBtn').onclick = async function() {
         if (readOnly) return;
         if(confirm('এই লেনদেনটি মুছে ফেলতে চান?')) {
+          if (!(await requireActiveSubscriptionForSave())) return;
           if (!currentUserGlobal) return alert('প্রথমে লগইন করুন।');
           try {
             const deletingTx = transactions.find(x => String(x.id) === String(id));
@@ -5029,6 +5324,7 @@
       const adjustmentAmount = Math.max(0, recordedBalance - actualBalance);
       const activeUser = auth.currentUser || currentUserGlobal;
       if (!activeUser?.uid) return;
+      if (!(await requireActiveSubscriptionForSave())) return;
       const closeBtn = document.querySelector('#monthCloseoutCard button');
       if (closeBtn) { closeBtn.disabled = true; closeBtn.textContent = 'সংরক্ষণ হচ্ছে...'; }
       try {
@@ -5168,15 +5464,22 @@
       setTimeout(()=>document.getElementById('needNameInput')?.focus(),80);
     };
     window.closeNeedsView=function(){ switchTab('budget'); };
+    window.toggleNeedEntryForm=function(open){
+      const form=document.getElementById('needEntryForm');
+      if(!form) return;
+      const shouldOpen=typeof open==='boolean'?open:form.style.display==='none';
+      form.style.display=shouldOpen?'flex':'none';
+      if(shouldOpen) setTimeout(()=>document.getElementById('needNameInput')?.focus(),50);
+    };
     window.saveNewNeedFromForm=async function(){
       if(!requireLogin()) return;
-      if(!(await requireActiveSubscriptionForSave())) return;
       const nameEl=document.getElementById('needNameInput'), priceEl=document.getElementById('needPriceInput');
       const name=(nameEl?.value||'').trim(), raw=(priceEl?.value||'').trim();
-      if(!name){ nameEl?.focus(); return; }
-      if(raw && !/^[0-9]+$/.test(raw)){ alert('আনুমানিক দামে শুধু ইংরেজি সংখ্যা ব্যবহার করুন।'); priceEl?.focus(); return; }
+      if(!validateFieldValue(nameEl,'অনুগ্রহ করে প্রয়োজনের নাম লিখুন।',v=>v.length>0)) return;
+      if(!validateFieldValue(priceEl,'অনুগ্রহ করে প্রয়োজনের আনুমানিক দাম লিখুন।',v=>/^[0-9]+$/.test(v) && Number(v)>0)) return;
+      if(!(await requireActiveSubscriptionForSave())) return;
       needs.unshift({id:Date.now().toString(),name,estimatedPrice:raw?Number(raw):null,done:false,createdAt:Date.now()});
-      if(await saveNeeds()){ nameEl.value=''; priceEl.value=''; renderNeeds(); nameEl.focus(); } else alert('তালিকাটি সেভ করা যায়নি।');
+      if(await saveNeeds()){ nameEl.value=''; priceEl.value=''; renderNeeds(); toggleNeedEntryForm(false); } else alert('তালিকাটি সেভ করা যায়নি।');
     };
     window.addNeedItem=window.openNeedsView;
     window.toggleNeed=async function(id){
@@ -5991,6 +6294,8 @@
       form.dataset.bound='1';
       form.addEventListener('submit',async function(event){
         event.preventDefault();
+        if(!validateSaveForm(form, {monthlyPlanSavingsAllocationAmount:'সঞ্চয়ের বরাদ্দ লিখুন'})) return;
+        if(!(await requireActiveSubscriptionForSave())) return;
         if(!monthlyPlanDraft) monthlyPlanDraft=JSON.parse(JSON.stringify(monthlyPlans?.[monthKeyFromDate()] || getCurrentMonthlyPlan()));
         const type=document.getElementById('monthlyPlanSavingsAllocationType').value;
         const goalId=document.getElementById('monthlyPlanSavingsAllocationGoalId').value;
@@ -6012,10 +6317,10 @@
     function monthlyPlanItemRow(item = {}) {
       const v = normalizeMonthlyPlanItem(item);
       return `<div class="monthly-plan-item-row">
-        <div class="monthly-plan-item-field name-field"><label>পণ্যের নাম</label><input class="monthly-item-name" value="${savingsEscape(v.name)}" placeholder="পণ্যের নাম" aria-label="পণ্যের নাম" style="min-width:0;width:100%;padding:10px 6px;border:1px solid #cbd5e1;border-radius:9px;font-size:12px;"></div>
-        <div class="monthly-plan-item-field description-field"><label>বিবরণ</label><input class="monthly-item-description" value="${savingsEscape(v.description)}" placeholder="ঐচ্ছিক বিবরণ" aria-label="ধরন বা নোট (ঐচ্ছিক)" style="min-width:0;width:100%;padding:10px 6px;border:1px solid #cbd5e1;border-radius:9px;font-size:12px;"></div>
-        <div class="monthly-plan-item-field"><label>পরিমাণ</label><input class="monthly-item-quantity" value="${savingsEscape(v.quantity)}" placeholder="পরিমাণ" aria-label="পরিমাণ" style="min-width:0;width:100%;padding:10px 6px;border:1px solid #cbd5e1;border-radius:9px;font-size:12px;"></div>
-        <div class="monthly-plan-item-field"><label>দাম (৳)</label><input class="monthly-item-amount" type="number" min="0" step="1" value="${v.amount||''}" placeholder="দাম" aria-label="দাম টাকা" style="min-width:0;width:100%;padding:10px 5px;border:1px solid #cbd5e1;border-radius:9px;font-size:12px;"></div>
+        <div class="monthly-plan-item-field name-field"><label>পণ্যের নাম</label><input class="monthly-item-name" value="${savingsEscape(v.name)}" placeholder="পণ্যের নাম" aria-label="পণ্যের নাম" required data-validation-label="পণ্যের নাম" style="min-width:0;width:100%;padding:10px 6px;border:1px solid #cbd5e1;border-radius:9px;font-size:12px;"></div>
+        <div class="monthly-plan-item-field description-field"><label>বিবরণ</label><input class="monthly-item-description" value="${savingsEscape(v.description)}" placeholder="ঐচ্ছিক বিবরণ" aria-label="বিবরণ (ঐচ্ছিক)" style="min-width:0;width:100%;padding:10px 6px;border:1px solid #cbd5e1;border-radius:9px;font-size:12px;"></div>
+        <div class="monthly-plan-item-field"><label>পরিমাণ</label><input class="monthly-item-quantity" value="${savingsEscape(v.quantity)}" placeholder="পরিমাণ" aria-label="পরিমাণ" required data-validation-label="পরিমাণ" style="min-width:0;width:100%;padding:10px 6px;border:1px solid #cbd5e1;border-radius:9px;font-size:12px;"></div>
+        <div class="monthly-plan-item-field"><label>দাম (৳)</label><input class="monthly-item-amount" type="number" min="1" step="1" value="${v.amount||''}" placeholder="দাম" aria-label="দাম (টাকা)" required data-validation-label="দাম" style="min-width:0;width:100%;padding:10px 5px;border:1px solid #cbd5e1;border-radius:9px;font-size:12px;"></div>
         <button type="button" class="monthly-item-remove" aria-label="আইটেম বাদ দিন" style="border:0;background:#fee2e2;color:#b91c1c;border-radius:8px;padding:7px 4px;font-size:16px;">×</button>
       </div>`;
     }
@@ -6070,24 +6375,51 @@
       });
       updateMonthlyPlanEditorTotals();
     }
-    function readMonthlyPlanCategoryForm() {
+    function readMonthlyPlanCategoryForm(showErrors=false) {
       const wrap=document.getElementById('monthlyPlanCategoryItems');
       if(!wrap) return {items:[], invalid:false};
-      const items=[]; let invalid=false;
+      const items=[]; let invalid=false; const sequentialChecks=[];
       wrap.querySelectorAll('.monthly-plan-item-row').forEach(row=>{
-        const name=row.querySelector('.monthly-item-name')?.value.trim()||'';
-        const description=row.querySelector('.monthly-item-description')?.value.trim()||'';
-        const quantity=row.querySelector('.monthly-item-quantity')?.value.trim()||'';
-        const rawAmount=row.querySelector('.monthly-item-amount')?.value;
-        const amount=Math.max(0,Number(rawAmount)||0);
-        if(!name && !description && !quantity && !rawAmount) return;
-        if(!name || amount<=0) { invalid=true; return; }
-        items.push({name,description,quantity,amount,total:amount});
+        const nameEl=row.querySelector('.monthly-item-name');
+        const descriptionEl=row.querySelector('.monthly-item-description');
+        const quantityEl=row.querySelector('.monthly-item-quantity');
+        const amountEl=row.querySelector('.monthly-item-amount');
+        const name=nameEl?.value.trim()||'';
+        const description=descriptionEl?.value.trim()||'';
+        const quantity=quantityEl?.value.trim()||'';
+        const rawAmount=amountEl?.value;
+        const amount=Number(rawAmount)||0;
+        // প্রতিটি দৃশ্যমান পণ্য-সারি সংরক্ষণের জন্য পূরণ করতে হবে; বিবরণ ঐচ্ছিক।
+        const checks=[
+          [nameEl,!!name,'অনুগ্রহ করে পণ্যের নাম লিখুন।'],
+          [quantityEl,!!quantity,'পরিমাণ লিখুন'],
+          [amountEl,!!rawAmount && Number.isFinite(amount) && amount>0,'সঠিক দাম লিখুন']
+        ];
+        checks.forEach(([el,valid,message])=>{
+          if(!el) return;
+          sequentialChecks.push([el,valid,message]);
+          if(!valid) invalid=true;
+        });
+        if(name && quantity && rawAmount && amount>0) items.push({name,description,quantity,amount,total:amount});
       });
+      if(showErrors){
+        wrap.dataset.sequentialValidationActive='1';
+        skShowNextSequentialError(wrap,sequentialChecks);
+      }
       return {items,invalid};
     }
+    skBindSequentialValidation(document.getElementById('monthlyPlanCategoryItems'), () => {
+      const checks=[];
+      document.querySelectorAll('#monthlyPlanCategoryItems .monthly-plan-item-row').forEach(row=>{
+        const name=row.querySelector('.monthly-item-name'), quantity=row.querySelector('.monthly-item-quantity'), amount=row.querySelector('.monthly-item-amount');
+        checks.push([name,!!name?.value.trim(),'অনুগ্রহ করে পণ্যের নাম লিখুন।']);
+        checks.push([quantity,!!quantity?.value.trim(),'পরিমাণ লিখুন']);
+        checks.push([amount,!!amount?.value.trim() && Number(amount.value)>0,'সঠিক দাম লিখুন']);
+      });
+      return checks;
+    });
     function monthlyPlanCategoryFormChanged() {
-      const current=readMonthlyPlanCategoryForm();
+      const current=readMonthlyPlanCategoryForm(false);
       if(current.invalid) return true;
       return monthlyPlanCategoryBaseline!==JSON.stringify(current.items);
     }
@@ -6137,7 +6469,7 @@
       }
       const editBtn=document.getElementById('monthlyPlanCategoryEditBtn'); if(editBtn) editBtn.style.display='none';
       const hint=document.getElementById('monthlyPlanCategorySaveHint'); if(hint) hint.style.display='none';
-      monthlyPlanCategoryBaseline=JSON.stringify(readMonthlyPlanCategoryForm().items);
+      monthlyPlanCategoryBaseline=JSON.stringify(readMonthlyPlanCategoryForm(false).items);
       updateMonthlyPlanCategoryTotal();
       setTimeout(()=>wrap?.querySelector('.monthly-item-name')?.focus(),50);
     };
@@ -6173,8 +6505,9 @@
     window.saveMonthlyPlanCategoryDraft = async function(goBack=true, silent=false) {
       const wrap=document.getElementById('monthlyPlanCategoryItems');
       if(!wrap || !monthlyPlanDraft || !activeMonthlyPlanCategory || !monthlyPlanCategoryEditing) return true;
-      const {items,invalid}=readMonthlyPlanCategoryForm();
-      if(invalid) { alert('প্রতিটি আইটেমের নাম ও সঠিক দাম লিখুন।'); return false; }
+      const {items,invalid}=readMonthlyPlanCategoryForm(true);
+      if(invalid) return false;
+      if(monthlyPlanCategoryMode==='editor' && !(await requireActiveSubscriptionForSave())) return false;
       monthlyPlanDraft.items=monthlyPlanDraft.items||{}; monthlyPlanDraft.allocations=monthlyPlanDraft.allocations||{};
       if(items.length) { monthlyPlanDraft.items[activeMonthlyPlanCategory]=items; monthlyPlanDraft.allocations[activeMonthlyPlanCategory]=items.reduce((sum,x)=>sum+x.amount,0); }
       else { delete monthlyPlanDraft.items[activeMonthlyPlanCategory]; delete monthlyPlanDraft.allocations[activeMonthlyPlanCategory]; }
@@ -6200,7 +6533,7 @@
       return true;
     };
     window.saveMonthlyPlanCategoryChanges = async function() {
-      if(monthlyPlanCategoryEditing && !window.saveMonthlyPlanCategoryDraft(false,true)) return;
+      if(monthlyPlanCategoryEditing && !(await window.saveMonthlyPlanCategoryDraft(false,true))) return;
       await window.saveMonthlyPlan(true);
     };
     window.openMonthlyPlanCategoryPopup = function(category) {
@@ -6321,6 +6654,7 @@
       if(activeMonthlyPlanCategory && monthlyPlanCategoryEditing) { alert('আগে এই খাতের পরিবর্তন সংরক্ষণ করুন অথবা বাতিল করুন।'); return; }
       const key=monthKeyFromDate(), oldPlan=monthlyPlans[key]||{}, plan={...(monthlyPlanDraft||getCurrentMonthlyPlan()),allocations:{...(monthlyPlanDraft?.allocations||{})},items:{...(monthlyPlanDraft?.items||{})},goalAllocations:{...(monthlyPlanDraft?.goalAllocations||{})}};
       if(!Object.keys(plan.items).length && !plan.generalSavings && !plan.emergencyFund && !Object.keys(plan.goalAllocations).length) { alert('মাসিক পরিকল্পনা সংরক্ষণের আগে অন্তত একটি খাতের তালিকা বা সঞ্চয়ের বরাদ্দ যোগ করুন।'); return; }
+      if (!(await requireActiveSubscriptionForSave())) return;
       plan.carryIn=calculateCarryForward();
       plan.updatedAt=Date.now();
       const next={...monthlyPlans,[key]:plan};
@@ -6577,7 +6911,9 @@
       const name = document.getElementById('savingsGoalName').value.trim();
       const target = Number(document.getElementById('savingsGoalTarget').value);
       const initial = Number(document.getElementById('savingsGoalInitial').value) || 0;
+      if (!validateSaveForm('savingsGoalForm', {savingsGoalName:'লক্ষ্যের নাম লিখুন',savingsGoalTarget:'সঠিক লক্ষ্য পরিমাণ লিখুন'})) return;
       if (!name || !Number.isFinite(target) || target <= 0 || initial < 0) return alert('সঠিক লক্ষ্য ও টাকার পরিমাণ লিখুন।');
+      if (!(await requireActiveSubscriptionForSave())) return;
       const previous = JSON.parse(JSON.stringify(savingsData));
       if (editingSavingsGoalId) {
         const g = savingsData.goals.find(x => x.id === editingSavingsGoalId);
@@ -6588,11 +6924,12 @@
         if (initial > 0) savingsData.ledger.push({ id:'sl_'+Date.now(), targetType:'goal', targetId:id, direction:'in', amount:initial, label:name, note:'প্রাথমিক জমা', createdAt:Date.now() });
       }
       try { await persistSavingsData(); closeSavingsModal('savingsGoalModal'); renderSavingsView(); renderSavingsGoalsView(); renderSavingsHistoryView(); }
-      catch(err) { savingsData = previous; console.error(err); alert('সঞ্চয়ের লক্ষ্য সংরক্ষণ করা যায়নি।'); }
+      catch(err) { savingsData = previous; console.error(err); if (err?.message !== 'Subscription required') alert('সঞ্চয়ের লক্ষ্য সংরক্ষণ করা যায়নি।'); }
     });
     document.getElementById('savingsMovementForm')?.addEventListener('submit', async e => {
       e.preventDefault();
       if (!requireLogin()) return;
+      if (!validateSaveForm('savingsMovementForm', {savingsMovementAmount:'টাকার পরিমাণ লিখুন'})) return;
       const type = document.getElementById('savingsMovementType').value;
       const targetType = document.getElementById('savingsMovementTargetType').value;
       const targetId = document.getElementById('savingsMovementTargetId').value;
@@ -6603,6 +6940,7 @@
       if (targetType === 'goal' && !target) return alert('লক্ষ্যটি পাওয়া যায়নি।');
       const balance = target ? Number(target.balance)||0 : targetType==='emergency' ? Number(savingsData.emergencyBalance)||0 : Number(savingsData.generalBalance)||0;
       if (type==='withdraw' && amount > balance) return alert('সঞ্চয়ে যত টাকা আছে, তার বেশি উত্তোলন করা যাবে না।');
+      if (!(await requireActiveSubscriptionForSave())) return;
       const previous = JSON.parse(JSON.stringify(savingsData));
       if (type==='deposit') {
         if (target) target.balance = balance + amount;
@@ -6624,7 +6962,7 @@
       const targetLabel = target ? target.name : targetType==='emergency'?'জরুরি তহবিল':'সাধারণ সঞ্চয়';
       savingsData.ledger.push({ id:'sl_'+Date.now(), targetType, targetId, direction:type==='deposit'?'in':'out', amount, label:(type==='deposit'?'জমা: ':'উত্তোলন: ')+targetLabel, note, createdAt:Date.now() });
       try { await persistSavingsData(); closeSavingsModal('savingsMovementModal'); renderSavingsView(); renderSavingsGoalsView(); renderSavingsHistoryView(); if(document.getElementById('viewSavingsGeneral')?.classList.contains('active')) openSavingsAccountView('general'); if(document.getElementById('viewSavingsEmergency')?.classList.contains('active')) openSavingsAccountView('emergency'); }
-      catch(err) { savingsData = previous; console.error(err); alert('লেনদেন সংরক্ষণ করা যায়নি।'); }
+      catch(err) { savingsData = previous; console.error(err); if (err?.message !== 'Subscription required') alert('লেনদেন সংরক্ষণ করা যায়নি।'); }
     });
 
   </script>
